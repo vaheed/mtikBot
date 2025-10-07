@@ -20,7 +20,7 @@ Before running:
    Required keys:
    - TELEGRAM_TOKEN
    - DATABASE_URL
-   - ROUTERS_JSON
+   - ROUTERS_JSON or ROUTERS_JSON_FILE
    - ADMIN_TELEGRAM_IDS
    - AUTO_PROVISION (true/false) — allow user self-service without admin approval
    - REMINDER_DAYS (e.g. 7,3,1) — days before expiry to DM users
@@ -31,6 +31,24 @@ Security notes:
 
 Run locally:
 - Use docker-compose: `docker-compose up --build -d`
+
+Routers configuration:
+- Inline env example:
+  ```env
+  ROUTERS_JSON=[{"name":"r1","ip":"10.0.0.5:8443","user":"testuser","pass":"testpass"},{"name":"r2","ip":"10.0.0.6:10443","user":"testuser","pass":"testpass"}]
+  ```
+- File-based example (avoids JSON escaping issues):
+  ```env
+  ROUTERS_JSON_FILE=/app/routers.json
+  ```
+  And mount `routers.json` alongside the app (Docker) or place it in the path locally:
+  ```json
+  [
+    {"name": "r1", "ip": "10.0.0.5:8443", "user": "testuser", "pass": "testpass"},
+    {"name": "r2", "ip": "10.0.0.6:10443", "user": "testuser", "pass": "testpass"}
+  ]
+  ```
+  The provided `docker-compose.yml` already mounts `./routers.json` to `/app/routers.json`.
 
 GitHub Actions:
 - CI runs tests and builds/pushes a Docker image to GitHub Container Registry (GHCR).

@@ -7,10 +7,25 @@ import psycopg2.extras
 
 DATABASE_URL = os.getenv('DATABASE_URL')
 ROUTERS_JSON = os.getenv('ROUTERS_JSON','[]')
+ROUTERS_JSON_FILE = os.getenv('ROUTERS_JSON_FILE')
 MIKROTIK_VERIFY = os.getenv('MIKROTIK_VERIFY','true').lower() == 'true'
 DISABLE_ON_EXPIRE = os.getenv('DISABLE_ON_EXPIRE','true').lower() == 'true'
 
-ROUTERS = json.loads(ROUTERS_JSON)
+def load_routers():
+    if ROUTERS_JSON_FILE and os.path.exists(ROUTERS_JSON_FILE):
+        try:
+            with open(ROUTERS_JSON_FILE,'r',encoding='utf-8') as f:
+                return json.load(f)
+        except Exception as e:
+            logging.error('Failed to load ROUTERS from file %s: %s', ROUTERS_JSON_FILE, e)
+            return []
+    try:
+        return json.loads(ROUTERS_JSON)
+    except Exception as e:
+        logging.error('Invalid ROUTERS_JSON; using empty list. Error: %s. Value was: %s', e, ROUTERS_JSON)
+        return []
+
+ROUTERS = load_routers()
 logger = logging.getLogger('expiry-worker')
 logging.basicConfig(level=logging.INFO)
 

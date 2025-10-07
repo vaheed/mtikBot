@@ -21,6 +21,7 @@ load_dotenv()
 TELEGRAM_TOKEN = os.getenv('TELEGRAM_TOKEN')
 DATABASE_URL = os.getenv('DATABASE_URL')
 ROUTERS_JSON = os.getenv('ROUTERS_JSON', '[]')
+ROUTERS_JSON_FILE = os.getenv('ROUTERS_JSON_FILE')
 MIKROTIK_VERIFY = os.getenv('MIKROTIK_VERIFY', 'true').lower() == 'true'
 ADMIN_TELEGRAM_IDS = set(int(x.strip()) for x in os.getenv('ADMIN_TELEGRAM_IDS','').split(',') if x.strip())
 DISABLE_ON_EXPIRE = os.getenv('DISABLE_ON_EXPIRE','true').lower() == 'true'
@@ -29,7 +30,23 @@ AUTO_PROVISION = os.getenv('AUTO_PROVISION','true').lower() == 'true'
 # reminder days CSV like "7,3,1"
 REMINDER_DAYS = sorted({int(x.strip()) for x in os.getenv('REMINDER_DAYS','7,3,1').split(',') if x.strip()})
 
-ROUTERS = json.loads(ROUTERS_JSON)
+def load_routers_from_env():
+    # Prefer external file to avoid JSON escaping issues in .env
+    if ROUTERS_JSON_FILE and os.path.exists(ROUTERS_JSON_FILE):
+        try:
+            with open(ROUTERS_JSON_FILE, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except Exception as e:
+            logging.error('Failed to load ROUTERS from file %s: %s', ROUTERS_JSON_FILE, e)
+            return []
+    # Fallback to inline JSON env var
+    try:
+        return json.loads(ROUTERS_JSON)
+    except Exception as e:
+        logging.error('Invalid ROUTERS_JSON; using empty list. Error: %s. Value was: %s', e, ROUTERS_JSON)
+        return []
+
+ROUTERS = load_routers_from_env()
 
 # logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
