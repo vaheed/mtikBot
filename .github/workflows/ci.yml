@@ -36,9 +36,9 @@ jobs:
         id: fkey
         run: |
           python - <<'PY' >> $GITHUB_OUTPUT
-from cryptography.fernet import Fernet
-print('value=' + Fernet.generate_key().decode())
-PY
+          from cryptography.fernet import Fernet
+          print('value=' + Fernet.generate_key().decode())
+          PY
       - name: Wait for Postgres
         run: |
           for i in {1..30}; do
