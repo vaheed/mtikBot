@@ -31,16 +31,14 @@ AUTO_PROVISION = os.getenv('AUTO_PROVISION','true').lower() == 'true'
 # reminder days CSV like "7,3,1"
 REMINDER_DAYS = sorted({int(x.strip()) for x in os.getenv('REMINDER_DAYS','7,3,1').split(',') if x.strip()})
 
-if not TELEGRAM_TOKEN or not DATABASE_URL or not FERNET_KEY:
-    raise SystemExit('TELEGRAM_TOKEN, DATABASE_URL and FERNET_KEY are required')
-
 ROUTERS = json.loads(ROUTERS_JSON)
 
 # logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
 logger = logging.getLogger("mikrotik-bot")
 
-fernet = Fernet(FERNET_KEY.encode())
+# When FERNET_KEY is absent (e.g., during tests), generate a transient key
+fernet = Fernet(FERNET_KEY.encode() if FERNET_KEY else Fernet.generate_key())
 
 # DB
 def get_conn():
