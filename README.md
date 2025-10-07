@@ -13,22 +13,20 @@ Included:
 - .github/workflows/ci.yml (GitHub Actions: run tests and build Docker image)
 
 Before running:
-1. Populate environment variables in .env or GitHub Secrets:
+1. Copy `.env.example` to `.env` and populate values:
+   ```
+   cp .env.example .env
+   ```
+   Required keys:
    - TELEGRAM_TOKEN
    - DATABASE_URL
    - ROUTERS_JSON
-   - FERNET_KEY
    - ADMIN_TELEGRAM_IDS
    - AUTO_PROVISION (true/false) — allow user self-service without admin approval
    - REMINDER_DAYS (e.g. 7,3,1) — days before expiry to DM users
-2. Generate a Fernet key:
-   ```
-   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
-   ```
 3. Ensure your MikroTik routers have REST API enabled (www-ssl) and reachable from the bot.
 
 Security notes:
-- Keep FERNET_KEY secret.
 - Do not set MIKROTIK_VERIFY=false in production.
 
 Run locally:

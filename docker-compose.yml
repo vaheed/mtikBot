@@ -2,26 +2,16 @@ version: '3.8'
 services:
   db:
     image: postgres:15
-    environment:
-      POSTGRES_USER: bot
-      POSTGRES_PASSWORD: examplepassword
-      POSTGRES_DB: botdb
+    env_file:
+      - .env
     volumes:
       - db_data:/var/lib/postgresql/data
     restart: unless-stopped
 
   bot:
     build: .
-    environment:
-      - TELEGRAM_TOKEN
-      - DATABASE_URL=postgresql://bot:examplepassword@db:5432/botdb
-      - ROUTERS_JSON
-      - FERNET_KEY
-      - MIKROTIK_VERIFY=true
-      - ADMIN_TELEGRAM_IDS
-      - DISABLE_ON_EXPIRE=true
-      - AUTO_PROVISION=true
-      - REMINDER_DAYS=7,3,1
+    env_file:
+      - .env
     depends_on:
       - db
     restart: unless-stopped

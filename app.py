@@ -10,7 +10,6 @@ import requests
 import psycopg2
 import psycopg2.extras
 from datetime import datetime, timedelta
-from cryptography.fernet import Fernet
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, CallbackQueryHandler, MessageHandler, filters, ConversationHandler
 import secrets, re
@@ -22,7 +21,6 @@ load_dotenv()
 TELEGRAM_TOKEN = os.getenv('TELEGRAM_TOKEN')
 DATABASE_URL = os.getenv('DATABASE_URL')
 ROUTERS_JSON = os.getenv('ROUTERS_JSON', '[]')
-FERNET_KEY = os.getenv('FERNET_KEY')
 MIKROTIK_VERIFY = os.getenv('MIKROTIK_VERIFY', 'true').lower() == 'true'
 ADMIN_TELEGRAM_IDS = set(int(x.strip()) for x in os.getenv('ADMIN_TELEGRAM_IDS','').split(',') if x.strip())
 DISABLE_ON_EXPIRE = os.getenv('DISABLE_ON_EXPIRE','true').lower() == 'true'
@@ -37,8 +35,6 @@ ROUTERS = json.loads(ROUTERS_JSON)
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
 logger = logging.getLogger("mikrotik-bot")
 
-# When FERNET_KEY is absent (e.g., during tests), generate a transient key
-fernet = Fernet(FERNET_KEY.encode() if FERNET_KEY else Fernet.generate_key())
 
 # DB
 def get_conn():
@@ -101,7 +97,7 @@ def init_db():
 def save_account(tg_username, password, router_name, days):
     now = datetime.utcnow()
     expires = now + timedelta(days=int(days))
-    token = fernet.encrypt(password.encode()).decode()
+    token = password
     with get_conn() as conn:
         with conn.cursor() as cur:
             cur.execute("""INSERT INTO accounts (tg_username, encrypted_password, router_name, created_at, expires_at, status)
