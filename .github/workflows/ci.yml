@@ -22,6 +22,7 @@ jobs:
           --health-cmd "pg_isready -U bot -d botdb" --health-interval 10s --health-timeout 5s --health-retries 5
     env:
       DATABASE_URL: postgresql://bot:examplepassword@localhost:5432/botdb
+      PYTHONPATH: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python
